@@ -1,0 +1,16 @@
+{
+  "name": "qotr-corpus-toolkit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Baseline inventory, parsing, validation and documentation tooling for the qotr Markdown corpus",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "inventory": "node --experimental-strip-types src/cli.ts inventory",
+    "validate": "node --experimental-strip-types src/cli.ts validate",
+    "report": "node --experimental-strip-types src/cli.ts report",
+    "test": "node --test tests/*.test.ts"
+  }
+}
