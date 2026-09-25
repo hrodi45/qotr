@@ -1,0 +1,33 @@
+/**
+ * Pure parsing routines for qotr corpus documents.
+ *
+ * Responsibility boundary: string -> structured data only. No filesystem,
+ * no mutation of inputs, no assumptions about file naming. All boundary
+ * checks return explicit values instead of throwing on malformed lines.
+ */
+
+import type { CorpusDocument, DocumentHeader, SourceEntry } from "./types.ts";
+
+export const SOURCE_PREFIX = "| 来源：";
+export const UPDATED_PREFIX = "更新时间：";
+export const SECTION_PREFIX = "栏目：";
+export const SUMMARY_HEADING = "摘要";
+export const BODY_HEADING = "正文";
+export const END_MARKER = "(完)";
+
+const UPDATED_PATTERN = /^更新时间：\S+\s+(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})\(UTC([+-]\d{2})\)$/;
+const GITHUB_URL_PATTERN = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(commit|blob)\//;
+const GENERIC_URL_PATTERN = /^https?:\/\/[^\s]+$/;
+
+/** Split text into lines while preserving CRLF/LF detection separately. */
+export function splitLines(raw: string): string[] {
+  return raw.split(/\r?\n/);
+}
+
+/** Detect the physical line-ending style of a raw file. */
+export function detectLineEnding(raw: string): "CRLF" | "LF" | "MIXED" {
+  const crlf = (raw.match(/\r\n/g) ?? []).length;
+  const total = (raw.match(/\r?\n/g) ?? []).length;
+  if (crlf === 0) return "LF";
+  return crlf === total ? "CRLF" : "MIXED";
+}
