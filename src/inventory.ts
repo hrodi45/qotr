@@ -113,3 +113,26 @@ export function scanCorpus(root: string, fs: CorpusFs = createNodeFs()): CorpusI
     diagnostics,
   };
 }
+
+/** Render a compact human-readable inventory summary. */
+export function formatInventory(inventory: CorpusInventory): string {
+  const lines = [
+    "# Corpus inventory",
+    `Root: ${inventory.root}`,
+    `Documents: ${inventory.fileCount}`,
+    `Total lines: ${inventory.totalLines}`,
+    `Total source entries: ${inventory.totalEntries}`,
+    `Distinct titles: ${Object.keys(inventory.titles).length}`,
+    `Distinct section lines: ${Object.keys(inventory.sectionLines).length}`,
+    `Distinct update lines: ${Object.keys(inventory.updatedAtLines).length}`,
+    `Distinct snippet titles: ${Object.keys(inventory.snippetTitles).length}`,
+    `Distinct source URLs: ${Object.keys(inventory.sourceUrls).length}`,
+    `Hosts: ${formatCounts(inventory.hosts)}`,
+    `Artifact kinds: ${formatCounts(inventory.kinds)}`,
+    `Entries per document: ${formatCounts(inventory.entriesPerDocument)}`,
+    `Lines per document: ${formatCounts(inventory.linesPerDocument)}`,
+    `Line endings: ${formatCounts(inventory.lineEndings)}`,
+    `Diagnostics: ${inventory.diagnostics.length}`,
+  ];
+  return lines.join("\n");
+}
