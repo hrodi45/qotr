@@ -78,3 +78,37 @@ export interface Diagnostic {
   /** One-based line number, when applicable. */
   line?: number;
 }
+
+/** Aggregated inventory result for a corpus directory. */
+export interface CorpusInventory {
+  /** Absolute path of the scanned directory. */
+  root: string;
+  /** Number of Markdown files inspected. */
+  fileCount: number;
+  /** Distinct header title values -> count. */
+  titles: Record<string, number>;
+  /** Distinct section lines -> count. */
+  sectionLines: Record<string, number>;
+  /** Distinct update-time lines -> count. */
+  updatedAtLines: Record<string, number>;
+  /** Distinct source hosts -> count. */
+  hosts: Record<string, number>;
+  /** Distinct GitHub artifact kinds -> count. */
+  kinds: Record<string, number>;
+  /** Distinct snippet titles -> count. */
+  snippetTitles: Record<string, number>;
+  /** Distinct source URLs -> count. */
+  sourceUrls: Record<string, number>;
+  /** Distribution of source entry counts per document. */
+  entriesPerDocument: Record<string, number>;
+  /** Distribution of line counts per document. */
+  linesPerDocument: Record<string, number>;
+  /** Total source entries across all documents. */
+  totalEntries: number;
+  /** Total physical lines across all documents. */
+  totalLines: number;
+  /** Documents in sorted filename order. */
+  documents: CorpusDocument[];
+  /** Diagnostics collected during scanning. */
+  diagnostics: Diagnostic[];
+}
