@@ -41,3 +41,40 @@ export interface SourceEntry {
 }
 
 /** Parsed representation of one corpus document. */
+export interface CorpusDocument {
+  /** File name, e.g. "AAJXD53897.md". */
+  fileName: string;
+  /** Document header fields. */
+  header: DocumentHeader;
+  /** Text of the 摘要 section (excluding the "摘要" heading). */
+  summary: string;
+  /** Paragraphs of the 正文 section (excluding the "正文" heading). */
+  bodyParagraphs: string[];
+  /** Source-attributed tail entries in document order. */
+  entries: SourceEntry[];
+  /** Total number of lines in the source file. */
+  lineCount: number;
+  /** Raw file content, retained for exact-bytes verification. */
+  raw: string;
+}
+
+/** Diagnostics emitted by validateCorpus; never throws on malformed input. */
+export interface Diagnostic {
+  /** File name (or "<corpus>" for corpus-wide issues). */
+  fileName: string;
+  /** Stable machine-readable diagnostic code. */
+  code:
+    | "MISSING_TITLE"
+    | "MISSING_UPDATED_AT"
+    | "MISSING_SECTION"
+    | "MISSING_SUMMARY"
+    | "MISSING_BODY"
+    | "ORPHAN_SOURCE"
+    | "INVALID_SOURCE_URL"
+    | "DUPLICATE_FILENAME"
+    | "EMPTY_CORPUS";
+  /** Human-readable explanation. */
+  message: string;
+  /** One-based line number, when applicable. */
+  line?: number;
+}
