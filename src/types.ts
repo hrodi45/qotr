@@ -21,3 +21,23 @@ export interface DocumentHeader {
   /** Hour portion of the update timestamp, when parseable. */
   updateHour: number | null;
 }
+
+/** A single source-attributed snippet in the document tail. */
+export interface SourceEntry {
+  /** Snippet title line immediately preceding the 来源 line. */
+  title: string;
+  /** Raw line beginning with "| 来源：". */
+  sourceLine: string;
+  /** Parsed absolute URL from the source line. */
+  url: string;
+  /** Hostname of the source URL. */
+  host: string;
+  /** GitHub repository path segment ("owner/repo"), when present. */
+  repository: string | null;
+  /** GitHub artifact kind: "commit" | "blob" | "other". */
+  kind: "commit" | "blob" | "other";
+  /** Zero-based line index of the title line in the original document. */
+  lineIndex: number;
+}
+
+/** Parsed representation of one corpus document. */
