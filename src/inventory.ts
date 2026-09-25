@@ -136,3 +136,11 @@ export function formatInventory(inventory: CorpusInventory): string {
   ];
   return lines.join("\n");
 }
+
+/** Format a frequency table as "key=value, ..." sorted by descending count. */
+export function formatCounts(table: Record<string, number>): string {
+  const parts = Object.entries(table)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([key, count]) => `${key || "<empty>"}=${count}`);
+  return parts.length ? parts.join(", ") : "<none>";
+}
