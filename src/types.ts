@@ -1,0 +1,23 @@
+/**
+ * Shared domain types for the qotr Markdown corpus.
+ *
+ * Responsibility boundary: pure data contracts only; no I/O, no parsing logic,
+ * no runtime dependencies. All modules import from here rather than defining
+ * ad-hoc structural shapes.
+ */
+
+/** Metadata block preceding the article summary. */
+export interface DocumentHeader {
+  /** Full first-line document title. */
+  title: string;
+  /** Raw update-time line, e.g. "更新时间：09-24 2026-09-24 16:23(UTC+8)". */
+  updatedAtLine: string;
+  /** Column/topic line, e.g. "栏目：AI Builders Digest　主题：…". */
+  sectionLine: string;
+  /** Extracted section name before the ideographic space separator. */
+  column: string;
+  /** Extracted topic after the 主题： marker. */
+  topic: string;
+  /** Hour portion of the update timestamp, when parseable. */
+  updateHour: number | null;
+}
