@@ -112,3 +112,10 @@ export interface CorpusInventory {
   /** Diagnostics collected during scanning. */
   diagnostics: Diagnostic[];
 }
+
+/** Minimal filesystem port for injecting test doubles. */
+export interface CorpusFs {
+  readdir(dir: string): string[];
+  readFile(filePath: string): string;
+  exists(filePath: string): boolean;
+}
