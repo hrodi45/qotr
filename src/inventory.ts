@@ -27,3 +27,12 @@ export function frequencyOf(values: Iterable<string>): Record<string, number> {
 }
 
 /** Create a filesystem adapter backed by Node's built-in fs module. */
+export function createNodeFs(): CorpusFs {
+  return {
+    readdir: (dir) => readdirSync(dir),
+    readFile: (file) => readFileSync(file, "utf8"),
+    exists: (file) => existsSync(file),
+  };
+}
+
+/** Scan a directory and aggregate document structure, sources and diagnostics. */
