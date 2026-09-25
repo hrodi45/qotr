@@ -31,3 +31,36 @@ export function detectLineEnding(raw: string): "CRLF" | "LF" | "MIXED" {
   if (crlf === 0) return "LF";
   return crlf === total ? "CRLF" : "MIXED";
 }
+
+/** Parse the 更新时间 line, returning the hour in 24h form or null. */
+export function parseUpdateHour(line: string): number | null {
+  const match = UPDATED_PATTERN.exec(line.trim());
+  if (!match) return null;
+  const hour = Number(match[4]);
+  return hour >= 0 && hour <= 23 ? hour : null;
+}
+
+/** Parse the first three header lines into typed fields. */
+export function parseHeader(lines: string[]): DocumentHeader {
+  const title = (lines[0] ?? "").trim();
+  const updatedAtLine = (lines[2] ?? "").trim();
+  const sectionLine = (lines[4] ?? "").trim();
+
+  const column = sectionLine.startsWith(SECTION_PREFIX)
+    ? sectionLine.slice(SECTION_PREFIX.length).split(/[\s\u3000]+/)[0] ?? ""
+    : "";
+
+  const topicIndex = sectionLine.indexOf("主题：");
+  const topic = topicIndex >= 0 ? sectionLine.slice(topicIndex + "主题：".length).trim() : "";
+
+  return {
+    title,
+    updatedAtLine,
+    sectionLine,
+    column,
+    topic,
+    updateHour: parseUpdateHour(updatedAtLine),
+  };
+}
+
+/** Extract the 摘要 text and 正文 paragraphs from the opening article block. */
