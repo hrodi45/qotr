@@ -127,3 +127,42 @@ export function parseSourceLine(sourceLine: string): Pick<SourceEntry, "url" | "
 }
 
 /** Parse all source-attributed entries in the snippet tail. */
+export function parseEntries(lines: string[]): SourceEntry[] {
+  const entries: SourceEntry[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i] ?? "";
+    if (!line.trim().startsWith(SOURCE_PREFIX)) continue;
+    const parsed = parseSourceLine(line);
+    if (!parsed) {
+      entries.push({
+        title: "",
+        sourceLine: line,
+        url: "",
+        host: "",
+        repository: null,
+        kind: "other",
+        lineIndex: i,
+      });
+      continue;
+    }
+    // Walk backwards over blank lines to find the nearest non-empty title line.
+    let titleIndex = i - 1;
+    while (titleIndex >= 0 && !(lines[titleIndex] ?? "").trim()) titleIndex--;
+    const title = titleIndex >= 0 ? (lines[titleIndex] ?? "").trim() : "";
+    entries.push({ ...parsed, title, sourceLine: line, lineIndex: titleIndex });
+  }
+  return entries;
+}
+
+/** Parse a complete document from its raw text and file name. */
+export function parseDocument(fileName: string, raw: string): CorpusDocument {
+  const lines = splitLines(raw);
+  return {
+    fileName,
+    header: parseHeader(lines),
+    ...parseArticle(lines),
+    entries: parseEntries(lines),
+    lineCount: lines.length,
+    raw,
+  };
+}
