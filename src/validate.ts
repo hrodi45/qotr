@@ -42,3 +42,15 @@ export function validateDocument(doc: CorpusDocument): Diagnostic[] {
 
   return diagnostics;
 }
+
+/** Validate an entire corpus and flatten diagnostics in document order. */
+export function validateCorpus(documents: readonly CorpusDocument[]): Diagnostic[] {
+  if (documents.length === 0) {
+    return [{
+      fileName: "<corpus>",
+      code: "EMPTY_CORPUS",
+      message: "No corpus documents to validate",
+    }];
+  }
+  return documents.flatMap(validateDocument);
+}
