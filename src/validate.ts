@@ -54,3 +54,12 @@ export function validateCorpus(documents: readonly CorpusDocument[]): Diagnostic
   }
   return documents.flatMap(validateDocument);
 }
+
+/** Group diagnostics by their stable code for reporting. */
+export function groupDiagnostics(diagnostics: readonly Diagnostic[]): Record<string, number> {
+  const grouped: Record<string, number> = {};
+  for (const diagnostic of diagnostics) {
+    grouped[diagnostic.code] = (grouped[diagnostic.code] ?? 0) + 1;
+  }
+  return grouped;
+}
