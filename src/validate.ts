@@ -63,3 +63,14 @@ export function groupDiagnostics(diagnostics: readonly Diagnostic[]): Record<str
   }
   return grouped;
 }
+
+/** Format diagnostics for CLI output. */
+export function formatDiagnostics(diagnostics: readonly Diagnostic[]): string {
+  if (diagnostics.length === 0) return "Validation passed: 0 diagnostics";
+  const header = `Validation failed: ${diagnostics.length} diagnostic(s)`;
+  const details = diagnostics
+    .slice(0, 50)
+    .map((d) => `  ${d.fileName}${d.line ? `:${d.line}` : ""} [${d.code}] ${d.message}`);
+  const footer = diagnostics.length > 50 ? `  ... and ${diagnostics.length - 50} more` : "";
+  return [header, ...details, footer].filter(Boolean).join("\n");
+}
