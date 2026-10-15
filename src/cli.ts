@@ -18,3 +18,19 @@ export interface CliOptions {
   root: string;
   help: boolean;
 }
+
+const USAGE = [
+  "Usage: node --experimental-strip-types src/cli.ts <command> [root]",
+  "",
+  "Commands:",
+  "  inventory  Print aggregated corpus structure and distributions",
+  "  validate   Check structural invariants and print diagnostics",
+  "  report     Print inventory plus grouped validation diagnostics",
+  "",
+  "Options:",
+  "  --help, -h  Show this help text",
+  "",
+  "Defaults root to the current working directory.",
+].join("\n");
+
+/** Parse CLI arguments with explicit validation of unknown commands. */
