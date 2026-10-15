@@ -34,3 +34,21 @@ const USAGE = [
 ].join("\n");
 
 /** Parse CLI arguments with explicit validation of unknown commands. */
+export function parseArgs(argv: readonly string[]): CliOptions {
+  const args = argv.filter((arg) => arg !== "--experimental-strip-types");
+  if (args.includes("--help") || args.includes("-h")) {
+    return { command: "inventory", root: process.cwd(), help: true };
+  }
+  const [command, ...rest] = args;
+  if (command !== "inventory" && command !== "validate" && command !== "report") {
+    throw new Error(`Unknown command: ${command ?? "<none>"}\n${USAGE}`);
+  }
+  if (rest.length > 1) {
+    throw new Error(`Too many arguments: ${rest.join(" ")}\n${USAGE}`);
+  }
+  const rootArg = rest[0];
+  if (rootArg?.startsWith("-")) {
+    throw new Error(`Unknown option: ${rootArg}\n${USAGE}`);
+  }
+  return { command, root: resolve(rootArg ?? "."), help: false };
+}
