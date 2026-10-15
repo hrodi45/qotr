@@ -79,3 +79,14 @@ export function run(options: CliOptions, fs = createNodeFs(), out = console.log,
     return 2;
   }
 }
+
+// Execute only when invoked directly as the entry point.
+const isDirectRun = process.argv[1]?.replace(/\\/g, "/").endsWith("/src/cli.ts") ?? false;
+if (isDirectRun) {
+  try {
+    process.exitCode = run(parseArgs(process.argv.slice(2)));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 2;
+  }
+}
