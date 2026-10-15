@@ -52,3 +52,30 @@ export function parseArgs(argv: readonly string[]): CliOptions {
   }
   return { command, root: resolve(rootArg ?? "."), help: false };
 }
+
+/** Run a parsed command and return its exit code. */
+export function run(options: CliOptions, fs = createNodeFs(), out = console.log, err = console.error): number {
+  if (options.help) {
+    out(USAGE);
+    return 0;
+  }
+  try {
+    const inventory = scanCorpus(options.root, fs);
+    const validation = validateCorpus(inventory.documents);
+
+    if (options.command === "inventory") {
+      out(formatInventory(inventory));
+    } else if (options.command === "validate") {
+      out(formatDiagnostics(validation));
+    } else {
+      out(formatInventory(inventory));
+      out("");
+      out(`Diagnostic codes: ${formatCounts(groupDiagnostics(validation))}`);
+      out(formatDiagnostics(validation));
+    }
+    return validation.length === 0 ? 0 : 1;
+  } catch (error) {
+    err(`Error: ${error instanceof Error ? error.message : String(error)}`);
+    return 2;
+  }
+}
