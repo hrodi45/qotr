@@ -1,9 +1,8 @@
 /**
  * Backwards-compatible re-export of the core domain contracts.
  *
- * Responsibility boundary: pure data contracts only; no I/O, no parsing logic,
- * no runtime dependencies. All modules import from here rather than defining
- * ad-hoc structural shapes.
+ * New code should import from ./core/types.ts and ./shared/contracts.ts.
+ * Legacy imports of "./types.ts" continue to resolve unchanged.
  */
 
 /** Metadata block preceding the article summary. */
