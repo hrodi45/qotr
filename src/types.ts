@@ -1,5 +1,5 @@
 /**
- * Shared domain types for the qotr Markdown corpus.
+ * Backwards-compatible re-export of the core domain contracts.
  *
  * Responsibility boundary: pure data contracts only; no I/O, no parsing logic,
  * no runtime dependencies. All modules import from here rather than defining
