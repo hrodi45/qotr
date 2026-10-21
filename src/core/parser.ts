@@ -1,0 +1,33 @@
+/**
+ * Pure parsing routines for qotr corpus documents.
+ *
+ * Responsibility boundary: string -> structured data only. No filesystem,
+ * no mutation of inputs, no assumptions about file naming. All boundary
+ * checks return explicit values instead of throwing on malformed lines.
+ */
+
+import {
+  BODY_HEADING,
+  END_MARKER,
+  GENERIC_URL_PATTERN,
+  GITHUB_URL_PATTERN,
+  SECTION_PREFIX,
+  SOURCE_PREFIX,
+  SUMMARY_HEADING,
+  TOPIC_MARKER,
+  UPDATED_PATTERN,
+} from "./constants.ts";
+import { detectLineEnding, splitLines, trimLine } from "../shared/text.ts";
+import type { CorpusDocument, DocumentHeader, SourceEntry, SourceKind } from "./types.ts";
+
+export {
+  BODY_HEADING,
+  END_MARKER,
+  SECTION_PREFIX,
+  SOURCE_PREFIX,
+  SUMMARY_HEADING,
+  UPDATED_PREFIX,
+} from "./constants.ts";
+export { detectLineEnding, splitLines } from "../shared/text.ts";
+
+/** Parse the 更新时间 line, returning the hour in 24h form or null. */
