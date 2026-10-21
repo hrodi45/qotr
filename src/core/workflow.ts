@@ -1,0 +1,69 @@
+/**
+ * Pure command orchestration shared by the CLI and programmatic callers.
+ *
+ * Responsibility boundary: compose scanCorpus + validateCorpus + formatters
+ * into a deterministic result. Receives a filesystem port; performs no I/O.
+ */
+
+import { formatInventory, scanCorpus } from "./inventory.ts";
+import { formatDiagnostics, groupDiagnostics, validateCorpus } from "./validate.ts";
+import { formatCounts } from "../shared/text.ts";
+import { toErrorMessage } from "../shared/errors.ts";
+import type { CorpusFs } from "../shared/contracts.ts";
+
+export type Command = "inventory" | "validate" | "report";
+
+export interface CliOptions {
+  command: Command;
+  root: string;
+  help: boolean;
+}
+
+export interface WorkflowResult {
+  /** Lines to write to stdout. */
+  lines: string[];
+  /** 0 when validation passes, 1 for diagnostics, 2 for operational errors. */
+  exitCode: number;
+  /** Error message for stderr when exitCode is 2. */
+  error?: string;
+}
+
+export const USAGE = [
+  "Usage: node --experimental-strip-types src/cli.ts <command> [root]",
+  "",
+  "Commands:",
+  "  inventory  Print aggregated corpus structure and distributions",
+  "  validate   Check structural invariants and print diagnostics",
+  "  report     Print inventory plus grouped validation diagnostics",
+  "",
+  "Options:",
+  "  --help, -h  Show this help text",
+  "",
+  "Defaults root to the current working directory.",
+].join("\n");
+
+/** Execute a parsed command against the given filesystem port. */
+export function executeCommand(options: CliOptions, fs: CorpusFs): WorkflowResult {
+  if (options.help) {
+    return { lines: [USAGE], exitCode: 0 };
+  }
+  try {
+    const inventory = scanCorpus(options.root, fs);
+    const validation = validateCorpus(inventory.documents);
+    const lines: string[] = [];
+
+    if (options.command === "inventory") {
+      lines.push(formatInventory(inventory));
+    } else if (options.command === "validate") {
+      lines.push(formatDiagnostics(validation));
+    } else {
+      lines.push(formatInventory(inventory));
+      lines.push("");
+      lines.push(`Diagnostic codes: ${formatCounts(groupDiagnostics(validation))}`);
+      lines.push(formatDiagnostics(validation));
+    }
+    return { lines, exitCode: validation.length === 0 ? 0 : 1 };
+  } catch (error) {
+    return { lines: [], exitCode: 2, error: `Error: ${toErrorMessage(error)}` };
+  }
+}
