@@ -1,5 +1,5 @@
 /**
- * Corpus scanning and aggregation.
+ * Backwards-compatible re-export of corpus scanning and aggregation.
  *
  * Responsibility boundary: filesystem port + parser composition -> CorpusInventory.
  * Pure with respect to the corpus (read-only); never rewrites source documents.
