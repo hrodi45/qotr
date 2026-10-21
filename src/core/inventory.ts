@@ -73,3 +73,44 @@ export function aggregateCorpus(
     diagnostics: [...diagnostics],
   };
 }
+
+/** Scan a directory and aggregate document structure, sources and diagnostics. */
+export function scanCorpus(root: string, fs: CorpusFs): CorpusInventory {
+  const diagnostics: Diagnostic[] = [];
+  const fileNames = fs.readdir(root).filter(isCorpusMarkdown).sort();
+  if (fileNames.length === 0) {
+    diagnostics.push({
+      fileName: CORPUS_SCOPE,
+      code: "EMPTY_CORPUS",
+      message: `No corpus Markdown documents found in ${root}`,
+    });
+  }
+
+  const documents: CorpusDocument[] = [];
+  const seen = new Set<string>();
+
+  for (const fileName of fileNames) {
+    if (seen.has(fileName)) {
+      diagnostics.push({
+        fileName,
+        code: "DUPLICATE_FILENAME",
+        message: `Duplicate corpus filename: ${fileName}`,
+      });
+      continue;
+    }
+    seen.add(fileName);
+
+    try {
+      const raw = fs.readFile(`${root}/${fileName}`);
+      documents.push(parseDocument(fileName, raw));
+    } catch (error) {
+      diagnostics.push({
+        fileName,
+        code: "READ_ERROR",
+        message: `Unable to read ${fileName}: ${error instanceof Error ? error.message : String(error)}`,
+      });
+    }
+  }
+
+  return aggregateCorpus(root, documents, diagnostics);
+}
