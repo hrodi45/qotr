@@ -1,0 +1,24 @@
+/**
+ * Boundary validation and error-formatting helpers.
+ *
+ * Responsibility boundary: pure input guards and message extraction; no I/O,
+ * no domain-specific error policy.
+ */
+
+/** Type guard for non-blank strings. */
+export function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+/** Require a non-blank string or fail with a descriptive TypeError. */
+export function requireNonEmptyString(value: unknown, label: string): string {
+  if (!isNonEmptyString(value)) {
+    throw new TypeError(`${label} must be a non-empty string`);
+  }
+  return value;
+}
+
+/** Convert an unknown thrown value into a stable human-readable message. */
+export function toErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
