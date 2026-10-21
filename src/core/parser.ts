@@ -31,3 +31,36 @@ export {
 export { detectLineEnding, splitLines } from "../shared/text.ts";
 
 /** Parse the 更新时间 line, returning the hour in 24h form or null. */
+export function parseUpdateHour(line: string): number | null {
+  const match = UPDATED_PATTERN.exec(trimLine(line));
+  if (!match) return null;
+  const hour = Number(match[4]);
+  const minute = Number(match[5]);
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+  return hour;
+}
+
+/** Parse the first three header lines into typed fields. */
+export function parseHeader(lines: readonly string[]): DocumentHeader {
+  const title = trimLine(lines[0]);
+  const updatedAtLine = trimLine(lines[2]);
+  const sectionLine = trimLine(lines[4]);
+
+  const column = sectionLine.startsWith(SECTION_PREFIX)
+    ? sectionLine.slice(SECTION_PREFIX.length).split(/[\s\u3000]+/)[0] ?? ""
+    : "";
+
+  const topicIndex = sectionLine.indexOf(TOPIC_MARKER);
+  const topic = topicIndex >= 0 ? sectionLine.slice(topicIndex + TOPIC_MARKER.length).trim() : "";
+
+  return {
+    title,
+    updatedAtLine,
+    sectionLine,
+    column,
+    topic,
+    updateHour: parseUpdateHour(updatedAtLine),
+  };
+}
+
+/** Extract the 摘要 text and 正文 paragraphs from the opening article block. */
