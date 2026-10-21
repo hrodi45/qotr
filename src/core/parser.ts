@@ -102,3 +102,31 @@ export function parseArticle(lines: readonly string[]): { summary: string; bodyP
 
   return { summary: summaryLines.join("\n"), bodyParagraphs };
 }
+
+/** Parse a single "| 来源：<url>" line into URL metadata. Returns null when malformed. */
+export function parseSourceLine(
+  sourceLine: string,
+): Pick<SourceEntry, "url" | "host" | "repository" | "kind"> | null {
+  const trimmed = trimLine(sourceLine);
+  if (!trimmed.startsWith(SOURCE_PREFIX)) return null;
+  const url = trimmed.slice(SOURCE_PREFIX.length).trim();
+  if (!GENERIC_URL_PATTERN.test(url)) return null;
+
+  let host = "";
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    return null;
+  }
+
+  const github = GITHUB_URL_PATTERN.exec(url);
+  const kind: SourceKind = github ? (github[3] as "commit" | "blob") : "other";
+  return {
+    url,
+    host,
+    repository: github ? `${github[1]}/${github[2]}` : null,
+    kind,
+  };
+}
+
+/** Parse all source-attributed entries in the snippet tail. */
