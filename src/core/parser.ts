@@ -64,3 +64,41 @@ export function parseHeader(lines: readonly string[]): DocumentHeader {
 }
 
 /** Extract the 摘要 text and 正文 paragraphs from the opening article block. */
+export function parseArticle(lines: readonly string[]): { summary: string; bodyParagraphs: string[] } {
+  const summaryStart = lines.indexOf(SUMMARY_HEADING);
+  const bodyStart = lines.indexOf(BODY_HEADING, summaryStart + 1);
+  if (summaryStart < 0 || bodyStart < 0) {
+    return { summary: "", bodyParagraphs: [] };
+  }
+
+  const summaryLines: string[] = [];
+  for (let i = summaryStart + 1; i < bodyStart; i++) {
+    const line = trimLine(lines[i]);
+    if (line) summaryLines.push(line);
+  }
+
+  const bodyParagraphs: string[] = [];
+  let current: string[] = [];
+  for (let i = bodyStart + 1; i < lines.length; i++) {
+    const line = lines[i] ?? "";
+    const trimmed = line.trim();
+    if (trimmed === END_MARKER) {
+      if (current.length) bodyParagraphs.push(current.join("\n"));
+      break;
+    }
+    // Snippet tail has begun: a 来源 line or non-blank line carrying a source URL.
+    if (trimmed.startsWith(SOURCE_PREFIX) || trimmed.startsWith("http")) {
+      if (current.length) bodyParagraphs.push(current.join("\n"));
+      break;
+    }
+    if (trimmed) {
+      current.push(trimmed);
+    } else if (current.length) {
+      bodyParagraphs.push(current.join("\n"));
+      current = [];
+    }
+  }
+  if (current.length) bodyParagraphs.push(current.join("\n"));
+
+  return { summary: summaryLines.join("\n"), bodyParagraphs };
+}
