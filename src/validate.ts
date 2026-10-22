@@ -1,5 +1,5 @@
 /**
- * Structural validation for corpus documents.
+ * Backwards-compatible re-export of structural validation routines.
  *
  * Responsibility boundary: CorpusDocument[] -> Diagnostic[]. Non-mutating,
  * deterministic, and tolerant of malformed inputs (reports rather than throws).
