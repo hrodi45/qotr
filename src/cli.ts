@@ -2,8 +2,8 @@
 /**
  * Backwards-compatible wrapper for the CLI entry point.
  *
- * Responsibility boundary: argument parsing + stdout/stderr + exit codes only.
- * All domain logic resides in parser.ts, inventory.ts and validate.ts.
+ * The implementation lives in ./adapters/cli.ts; executing either path
+ * produces identical behavior.
  */
 
 import { resolve } from "node:path";
