@@ -14,16 +14,7 @@ import type { CorpusInventory } from "./core/types.ts";
 export * from "./core/inventory.ts";
 export { createNodeFs } from "./adapters/nodeFs.ts";
 
-/** Create a filesystem adapter backed by Node's built-in fs module. */
-export function createNodeFs(): CorpusFs {
-  return {
-    readdir: (dir) => readdirSync(dir),
-    readFile: (file) => readFileSync(file, "utf8"),
-    exists: (file) => existsSync(file),
-  };
-}
-
-/** Scan a directory and aggregate document structure, sources and diagnostics. */
+/** Scan a directory with an optional filesystem port (defaults to Node fs). */
 export function scanCorpus(root: string, fs: CorpusFs = createNodeFs()): CorpusInventory {
   const diagnostics: Diagnostic[] = [];
   const fileNames = fs.readdir(root).filter(isCorpusMarkdown).sort();
