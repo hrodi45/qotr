@@ -1,8 +1,7 @@
 /**
  * Backwards-compatible re-export of structural validation routines.
  *
- * Responsibility boundary: CorpusDocument[] -> Diagnostic[]. Non-mutating,
- * deterministic, and tolerant of malformed inputs (reports rather than throws).
+ * Moved to ./core/validate.ts; this wrapper preserves existing import paths.
  */
 
 import { END_MARKER, SOURCE_PREFIX, SUMMARY_HEADING, BODY_HEADING, parseSourceLine } from "./parser.ts";
