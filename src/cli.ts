@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * CLI entry point for corpus inventory, validation and reporting.
+ * Backwards-compatible wrapper for the CLI entry point.
  *
  * Responsibility boundary: argument parsing + stdout/stderr + exit codes only.
  * All domain logic resides in parser.ts, inventory.ts and validate.ts.
