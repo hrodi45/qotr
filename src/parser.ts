@@ -1,5 +1,5 @@
 /**
- * Pure parsing routines for qotr corpus documents.
+ * Backwards-compatible re-export of pure parsing routines.
  *
  * Responsibility boundary: string -> structured data only. No filesystem,
  * no mutation of inputs, no assumptions about file naming. All boundary
