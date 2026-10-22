@@ -1,9 +1,8 @@
 /**
  * Backwards-compatible re-export of pure parsing routines.
  *
- * Responsibility boundary: string -> structured data only. No filesystem,
- * no mutation of inputs, no assumptions about file naming. All boundary
- * checks return explicit values instead of throwing on malformed lines.
+ * Moved to ./core/parser.ts; formatting/line helpers now live in
+ * ./shared/text.ts. Re-exported here so existing imports keep working.
  */
 
 import type { CorpusDocument, DocumentHeader, SourceEntry } from "./types.ts";
