@@ -6,9 +6,10 @@
  * ergonomic signature for existing callers.
  */
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { parseDocument, detectLineEnding } from "./parser.ts";
-import type { CorpusDocument, CorpusFs, CorpusInventory, Diagnostic } from "./types.ts";
+import { createNodeFs } from "./adapters/nodeFs.ts";
+import { scanCorpus as scanCorpusCore } from "./core/inventory.ts";
+import type { CorpusFs } from "./shared/contracts.ts";
+import type { CorpusInventory } from "./core/types.ts";
 
 /** Default filename predicate for corpus documents. */
 export function isCorpusMarkdown(fileName: string): boolean {
