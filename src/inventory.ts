@@ -1,8 +1,9 @@
 /**
  * Backwards-compatible re-export of corpus scanning and aggregation.
  *
- * Responsibility boundary: filesystem port + parser composition -> CorpusInventory.
- * Pure with respect to the corpus (read-only); never rewrites source documents.
+ * Moved to ./core/inventory.ts; the Node filesystem adapter now lives in
+ * ./adapters/nodeFs.ts. The default fs argument preserves the legacy
+ * ergonomic signature for existing callers.
  */
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
