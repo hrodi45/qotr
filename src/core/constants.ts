@@ -34,7 +34,7 @@ export const LIMIT_BOUNDS = Object.freeze({
 });
 
 /** Maximum number of individual diagnostics printed by formatDiagnostics. */
-export const DIAGNOSTIC_DETAIL_LIMIT = 50;
+export const DIAGNOSTIC_DETAIL_LIMIT = DEFAULT_LIMITS.diagnosticDetailLimit;
 
 /** Synthetic file name used for corpus-level diagnostics. */
 export const CORPUS_SCOPE = "<corpus>";
