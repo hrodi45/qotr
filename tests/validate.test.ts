@@ -23,3 +23,55 @@ const VALID = [
   "新闻标题",
   "| 来源：https://github.com/acme/repo/commit/abc123",
 ].join("\r\n");
+
+describe("core/validate", () => {
+  it("passes structurally valid documents", () => {
+    const doc = parseDocument("AAAAA11111.md", VALID);
+    assert.deepEqual(validateDocument(doc), []);
+    assert.deepEqual(validateCorpus([doc]), []);
+    assert.equal(formatDiagnostics([]), "Validation passed: 0 diagnostics");
+  });
+
+  it("reports missing header, article and end marker", () => {
+    const doc = parseDocument("AAAAA11111.md", "\n\n\n\n\n");
+    const codes = validateDocument(doc).map((d) => d.code);
+    assert.ok(codes.includes("MISSING_TITLE"));
+    assert.ok(codes.includes("MISSING_UPDATED_AT"));
+    assert.ok(codes.includes("MISSING_SECTION"));
+    assert.ok(codes.includes("MISSING_SUMMARY"));
+    assert.ok(codes.includes("MISSING_BODY"));
+    assert.ok(codes.includes("EMPTY_CORPUS") === false);
+  });
+
+  it("reports invalid source URLs and orphan sources with line numbers", () => {
+    const raw = [
+      "标题", "", "更新时间：09-24 2026-09-24 16:22(UTC+8)", "",
+      "栏目：AI Builders Digest　主题：主题", "",
+      "摘要", "摘要内容", "", "正文", "正文内容", "(完)", "",
+      "| 来源：https://github.com/acme/repo/commit/abc123",
+      "标题", "| 来源：bad-url",
+    ].join("\n");
+    const diagnostics = validateDocument(parseDocument("AAAAA11111.md", raw));
+    assert.deepEqual(diagnostics.map((d) => [d.code, d.line]), [
+      ["ORPHAN_SOURCE", 14],
+      ["INVALID_SOURCE_URL", 16],
+    ]);
+  });
+
+  it("groups diagnostics and truncates detailed output beyond the limit", () => {
+    const doc = parseDocument("AAAAA11111.md", "");
+    const diagnostics = validateCorpus(Array.from({ length: 12 }, () => doc));
+    assert.equal(groupDiagnostics(diagnostics).MISSING_TITLE, 12);
+    const text = formatDiagnostics(diagnostics);
+    assert.match(text, /Validation failed: \d+ diagnostic\(s\)/);
+    assert.match(text, /\.\.\. and \d+ more/);
+    assert.equal(text.split("\n").length, 53);
+  });
+
+  it("handles empty corpora and malformed document objects", () => {
+    assert.equal(validateCorpus([])[0].code, "EMPTY_CORPUS");
+    assert.equal(validateDocument(null as unknown as ReturnType<typeof parseDocument>)[0].code, "MISSING_TITLE");
+    assert.equal(legacyValidate.validateCorpus, validateCorpus);
+    assert.equal(legacyValidate.formatDiagnostics, formatDiagnostics);
+  });
+});
