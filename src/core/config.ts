@@ -159,3 +159,34 @@ export function resolveConfig(input?: ConfigInput): ToolConfig {
     maxDocuments,
   };
 }
+
+/** Render a compact configuration summary for diagnostics and docs. */
+export function formatConfig(config: ToolConfig): string {
+  return CONFIG_KEYS.map((key) => `${key}=${String(config[key])}`).join(", ");
+}
+
+function requireCommand(value: unknown): Command {
+  try {
+    return requireOneOf(value, "config.command", COMMANDS);
+  } catch (error) {
+    if (error instanceof BoundaryError) {
+      throw new ConfigError("command", error.expected, value, "INVALID_CONFIG_TYPE");
+    }
+    throw error;
+  }
+}
+
+function requireConfigInteger(
+  key: "diagnosticDetailLimit" | "maxFileBytes" | "maxDocuments",
+  value: unknown,
+): number {
+  const { min, max } = CONFIG_RANGES[key];
+  try {
+    return requireIntegerInRange(value, `config.${key}`, min, max);
+  } catch (error) {
+    if (error instanceof BoundaryError) {
+      throw new ConfigError(key, `must be an integer between ${min} and ${max}`, value, "CONFIG_OUT_OF_RANGE");
+    }
+    throw error;
+  }
+}
