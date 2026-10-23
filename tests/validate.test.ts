@@ -75,3 +75,40 @@ describe("core/validate", () => {
     assert.equal(legacyValidate.formatDiagnostics, formatDiagnostics);
   });
 });
+
+describe("core/workflow", () => {
+  const fs: CorpusFs = {
+    readdir: () => ["AAAAA11111.md"],
+    readFile: () => VALID,
+    exists: () => true,
+  };
+
+  it("executes inventory, validate and report commands", () => {
+    const base = { help: false, root: "/corpus" } as const;
+    assert.equal(executeCommand({ ...base, command: "inventory" }, fs).exitCode, 0);
+    assert.match(executeCommand({ ...base, command: "inventory" }, fs).lines[0], /# Corpus inventory/);
+    assert.equal(executeCommand({ ...base, command: "validate" }, fs).lines[0], "Validation passed: 0 diagnostics");
+    const report = executeCommand({ ...base, command: "report" }, fs);
+    assert.equal(report.exitCode, 0);
+    assert.equal(report.lines.length, 4);
+  });
+
+  it("returns exit code 1 for diagnostics and 2 for filesystem errors", () => {
+    const badFs: CorpusFs = { ...fs, readFile: () => { throw new Error("disk failure"); } };
+    const failing = executeCommand({ command: "validate", root: "/corpus", help: false }, badFs);
+    assert.equal(failing.exitCode, 2);
+    assert.match(failing.error ?? "", /disk failure/);
+
+    const diagnostics = executeCommand(
+      { command: "validate", root: "/corpus", help: false },
+      { ...fs, readFile: () => "" },
+    );
+    assert.equal(diagnostics.exitCode, 1);
+  });
+
+  it("returns usage text for help", () => {
+    const result = executeCommand({ command: "inventory", root: "/corpus", help: true }, fs);
+    assert.equal(result.exitCode, 0);
+    assert.equal(result.lines[0], USAGE);
+  });
+});
