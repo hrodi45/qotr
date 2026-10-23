@@ -19,6 +19,20 @@ export const GITHUB_URL_PATTERN = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(co
 export const GENERIC_URL_PATTERN = /^https?:\/\/[^\s]+$/;
 export const CORPUS_FILE_PATTERN = /^[A-Z0-9]{5,12}\.md$/;
 
+/** Canonical numeric limits shared by configuration, scanning and reporting. */
+export const DEFAULT_LIMITS = Object.freeze({
+  diagnosticDetailLimit: 50,
+  maxFileBytes: 2 * 1024 * 1024,
+  maxDocuments: 5000,
+});
+
+/** Maximum allowed value for each numeric configuration key. */
+export const LIMIT_BOUNDS = Object.freeze({
+  diagnosticDetailLimit: Object.freeze({ min: 1, max: 1000 }),
+  maxFileBytes: Object.freeze({ min: 1, max: 16 * 1024 * 1024 }),
+  maxDocuments: Object.freeze({ min: 1, max: 100_000 }),
+});
+
 /** Maximum number of individual diagnostics printed by formatDiagnostics. */
 export const DIAGNOSTIC_DETAIL_LIMIT = 50;
 
