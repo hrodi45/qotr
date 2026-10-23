@@ -93,3 +93,69 @@ export class ConfigError extends BoundaryError {
 export function isConfigKey(key: string): key is ConfigKey {
   return (CONFIG_KEYS as readonly string[]).includes(key);
 }
+
+/** Coerce a CLI string value into a validated integer config value. */
+export function parseConfigInteger(key: "diagnosticDetailLimit" | "maxFileBytes" | "maxDocuments", raw: string): number {
+  const { min, max } = CONFIG_RANGES[key];
+  if (!/^\d+$/.test(raw.trim())) {
+    throw new ConfigError(key, `must be an integer between ${min} and ${max}`, raw, "INVALID_CONFIG_TYPE");
+  }
+  const parsed = Number(raw.trim());
+  try {
+    return requireIntegerInRange(parsed, `config.${key}`, min, max);
+  } catch (error) {
+    if (error instanceof BoundaryError) {
+      throw new ConfigError(key, `must be an integer between ${min} and ${max}`, parsed, "CONFIG_OUT_OF_RANGE");
+    }
+    throw error;
+  }
+}
+
+/** Validate and resolve a partial configuration against the canonical contract. */
+export function resolveConfig(input?: ConfigInput): ToolConfig {
+  if (input !== undefined && (input === null || typeof input !== "object" || Array.isArray(input))) {
+    throw new ConfigError("<root>", "must be an object", input, "INVALID_CONFIG_TYPE");
+  }
+  const source = (input ?? {}) as Record<string, unknown>;
+
+  for (const key of Object.keys(source)) {
+    if (isConfigKey(key)) continue;
+    const replacement = LEGACY_CONFIG_KEYS[key];
+    const hint = replacement
+      ? `; use canonical key "${replacement}" instead`
+      : `; allowed keys: ${CONFIG_KEYS.join(", ")}`;
+    throw new ConfigError(key, `is not a valid configuration key${hint}`, source[key], "UNKNOWN_CONFIG_KEY");
+  }
+
+  const command = source.command === undefined
+    ? DEFAULT_CONFIG.command
+    : requireCommand(source.command);
+
+  const rootRaw = source.root === undefined ? DEFAULT_CONFIG.root : source.root;
+  const root = requireNonEmptyString(rootRaw, "config.root");
+
+  const help = source.help === undefined
+    ? DEFAULT_CONFIG.help
+    : requireBoolean(source.help, "config.help");
+
+  const diagnosticDetailLimit = source.diagnosticDetailLimit === undefined
+    ? DEFAULT_CONFIG.diagnosticDetailLimit
+    : requireConfigInteger("diagnosticDetailLimit", source.diagnosticDetailLimit);
+
+  const maxFileBytes = source.maxFileBytes === undefined
+    ? DEFAULT_CONFIG.maxFileBytes
+    : requireConfigInteger("maxFileBytes", source.maxFileBytes);
+
+  const maxDocuments = source.maxDocuments === undefined
+    ? DEFAULT_CONFIG.maxDocuments
+    : requireConfigInteger("maxDocuments", source.maxDocuments);
+
+  return {
+    command,
+    root,
+    help,
+    diagnosticDetailLimit,
+    maxFileBytes,
+    maxDocuments,
+  };
+}
