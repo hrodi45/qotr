@@ -77,7 +77,20 @@ export function aggregateCorpus(
 }
 
 /** Scan a directory and aggregate document structure, sources and diagnostics. */
-export function scanCorpus(root: string, fs: CorpusFs): CorpusInventory {
+export function scanCorpus(
+  root: string,
+  fs: CorpusFs,
+  config: Partial<Pick<import("./config.ts").ToolConfig, "maxFileBytes" | "maxDocuments">> = {},
+): CorpusInventory {
+  const validatedRoot = requireNonEmptyString(root, "root");
+  requireObject(fs, "fs");
+  if (typeof fs.readdir !== "function" || typeof fs.readFile !== "function") {
+    throw new TypeError("fs must provide readdir() and readFile() functions");
+  }
+  const resolved = resolveConfig({ ...config, root: validatedRoot });
+  const maxDocuments = resolved.maxDocuments;
+  const maxFileBytes = resolved.maxFileBytes;
+
   const diagnostics: Diagnostic[] = [];
   const fileNames = fs.readdir(root).filter(isCorpusMarkdown).sort();
   if (fileNames.length === 0) {
