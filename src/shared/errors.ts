@@ -7,6 +7,22 @@
  * input is never silently coerced or swallowed.
  */
 
+/** Error raised when an input violates a module's declared contract. */
+export class BoundaryError extends Error {
+  readonly code = "INVALID_INPUT";
+  readonly parameter: string;
+  readonly expected: string;
+  readonly received: unknown;
+
+  constructor(parameter: string, expected: string, received: unknown) {
+    super(`${parameter} ${expected} (received: ${formatValue(received)})`);
+    this.name = "BoundaryError";
+    this.parameter = parameter;
+    this.expected = expected;
+    this.received = received;
+  }
+}
+
 /** Type guard for non-blank strings. */
 export function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
