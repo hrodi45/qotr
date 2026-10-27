@@ -97,7 +97,7 @@ export function scanCorpus(
     diagnostics.push({
       fileName: CORPUS_SCOPE,
       code: "EMPTY_CORPUS",
-      message: `No corpus Markdown documents found in ${root}`,
+      message: `No corpus Markdown documents found in ${validatedRoot}`,
     });
   }
 
