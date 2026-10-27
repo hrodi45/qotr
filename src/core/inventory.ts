@@ -92,7 +92,7 @@ export function scanCorpus(
   const maxFileBytes = resolved.maxFileBytes;
 
   const diagnostics: Diagnostic[] = [];
-  const fileNames = fs.readdir(root).filter(isCorpusMarkdown).sort();
+  const fileNames = fs.readdir(validatedRoot).filter(isCorpusMarkdown).sort();
   if (fileNames.length === 0) {
     diagnostics.push({
       fileName: CORPUS_SCOPE,
