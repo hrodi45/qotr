@@ -6,6 +6,7 @@
  */
 
 import { CORPUS_FILE_PATTERN, CORPUS_SCOPE } from "./constants.ts";
+import { DEFAULT_CONFIG, resolveConfig } from "./config.ts";
 import { detectLineEnding, parseDocument, splitLines } from "./parser.ts";
 import { countInto, formatCounts } from "../shared/text.ts";
 import type { CorpusDocument, CorpusFs, CorpusInventory, Diagnostic } from "./types.ts";
