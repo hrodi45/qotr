@@ -2,7 +2,9 @@
  * Boundary validation and error-formatting helpers.
  *
  * Responsibility boundary: pure input guards and message extraction; no I/O,
- * no domain-specific error policy.
+ * no domain-specific error policy. Every guard throws an Error describing the
+ * offending parameter, expected type/range and received value so that invalid
+ * input is never silently coerced or swallowed.
  */
 
 /** Type guard for non-blank strings. */
