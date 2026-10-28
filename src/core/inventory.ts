@@ -100,6 +100,11 @@ export function scanCorpus(
       message: `No corpus Markdown documents found in ${validatedRoot}`,
     });
   }
+  if (fileNames.length > maxDocuments) {
+    throw new RangeError(
+      `Corpus size limit exceeded: ${fileNames.length} documents > maxDocuments=${maxDocuments}`,
+    );
+  }
 
   const documents: CorpusDocument[] = [];
   const seen = new Set<string>();
