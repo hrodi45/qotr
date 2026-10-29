@@ -121,7 +121,15 @@ export function scanCorpus(
     seen.add(fileName);
 
     try {
-      const raw = fs.readFile(`${root}/${fileName}`);
+      const raw = fs.readFile(`${validatedRoot}/${fileName}`);
+      if (Buffer.byteLength(raw, "utf8") > maxFileBytes) {
+        diagnostics.push({
+          fileName,
+          code: "READ_ERROR",
+          message: `File ${fileName} exceeds maxFileBytes=${maxFileBytes}`,
+        });
+        continue;
+      }
       documents.push(parseDocument(fileName, raw));
     } catch (error) {
       diagnostics.push({
