@@ -68,8 +68,8 @@ export function executeCommand(
 
     if (config.command === "inventory") {
       lines.push(formatInventory(inventory));
-    } else if (options.command === "validate") {
-      lines.push(formatDiagnostics(validation));
+    } else if (config.command === "validate") {
+      lines.push(formatDiagnostics(validation, config.diagnosticDetailLimit));
     } else {
       lines.push(formatInventory(inventory));
       lines.push("");
