@@ -35,7 +35,10 @@ export const USAGE = [
   "  report     Print inventory plus grouped validation diagnostics",
   "",
   "Options:",
-  "  --help, -h  Show this help text",
+  "  --help, -h                       Show this help text",
+  "  --diagnostic-detail-limit <n>    Max diagnostics printed (1-1000, default 50)",
+  "  --max-file-bytes <n>             Max bytes per document (1-16777216, default 2097152)",
+  "  --max-documents <n>              Max documents per scan (1-100000, default 5000)",
   "",
   "Defaults root to the current working directory.",
 ].join("\n");
