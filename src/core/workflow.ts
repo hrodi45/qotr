@@ -45,8 +45,17 @@ export const USAGE = [
 ].join("\n");
 
 /** Execute a parsed command against the given filesystem port. */
-export function executeCommand(options: CliOptions, fs: CorpusFs): WorkflowResult {
-  if (options.help) {
+export function executeCommand(
+  options: WorkflowConfigInput,
+  fs: CorpusFs,
+): WorkflowResult {
+  let config: ToolConfig;
+  try {
+    config = resolveConfig(options);
+  } catch (error) {
+    return { lines: [], exitCode: 2, error: `Error: ${toErrorMessage(error)}` };
+  }
+  if (config.help) {
     return { lines: [USAGE], exitCode: 0 };
   }
   try {
