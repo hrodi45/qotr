@@ -59,7 +59,10 @@ export function executeCommand(
     return { lines: [USAGE], exitCode: 0 };
   }
   try {
-    const inventory = scanCorpus(options.root, fs);
+    const inventory = scanCorpus(config.root, fs, {
+      maxFileBytes: config.maxFileBytes,
+      maxDocuments: config.maxDocuments,
+    });
     const validation = validateCorpus(inventory.documents);
     const lines: string[] = [];
 
