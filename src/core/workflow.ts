@@ -66,7 +66,7 @@ export function executeCommand(
     const validation = validateCorpus(inventory.documents);
     const lines: string[] = [];
 
-    if (options.command === "inventory") {
+    if (config.command === "inventory") {
       lines.push(formatInventory(inventory));
     } else if (options.command === "validate") {
       lines.push(formatDiagnostics(validation));
