@@ -91,3 +91,11 @@ export function formatDiagnostics(
     : "";
   return [header, ...details, footer].filter(Boolean).join("\n");
 }
+
+/** Format diagnostics using a resolved (or partially overridden) config. */
+export function formatDiagnosticsWithConfig(
+  diagnostics: readonly Diagnostic[],
+  config?: Parameters<typeof resolveConfig>[0],
+): string {
+  return formatDiagnostics(diagnostics, resolveConfig(config).diagnosticDetailLimit);
+}
