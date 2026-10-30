@@ -86,8 +86,8 @@ export function formatDiagnostics(
   const details = diagnostics
     .slice(0, limit)
     .map((d) => `  ${d.fileName}${d.line ? `:${d.line}` : ""} [${d.code}] ${d.message}`);
-  const footer = diagnostics.length > DIAGNOSTIC_DETAIL_LIMIT
-    ? `  ... and ${diagnostics.length - DIAGNOSTIC_DETAIL_LIMIT} more`
+  const footer = diagnostics.length > limit
+    ? `  ... and ${diagnostics.length - limit} more`
     : "";
   return [header, ...details, footer].filter(Boolean).join("\n");
 }
