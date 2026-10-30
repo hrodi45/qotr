@@ -5,6 +5,7 @@
  * into a deterministic result. Receives a filesystem port; performs no I/O.
  */
 
+import { CONFIG_KEYS, resolveConfig } from "./config.ts";
 import { formatInventory, scanCorpus } from "./inventory.ts";
 import { formatDiagnostics, groupDiagnostics, validateCorpus } from "./validate.ts";
 import { formatCounts } from "../shared/text.ts";
