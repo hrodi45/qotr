@@ -13,13 +13,9 @@ import { toErrorMessage } from "../shared/errors.ts";
 import type { CorpusFs } from "../shared/contracts.ts";
 import type { Command, ConfigInput, ToolConfig } from "./config.ts";
 
-export type Command = "inventory" | "validate" | "report";
-
-export interface CliOptions {
-  command: Command;
-  root: string;
-  help: boolean;
-}
+export type { Command, ToolConfig };
+export type CliOptions = ToolConfig;
+export type WorkflowConfigInput = ConfigInput;
 
 export interface WorkflowResult {
   /** Lines to write to stdout. */
