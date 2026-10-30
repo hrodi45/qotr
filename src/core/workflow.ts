@@ -40,7 +40,8 @@ export const USAGE = [
   "  --max-file-bytes <n>             Max bytes per document (1-16777216, default 2097152)",
   "  --max-documents <n>              Max documents per scan (1-100000, default 5000)",
   "",
-  "Defaults root to the current working directory.",
+  "Configuration keys: " + CONFIG_KEYS.join(", "),
+  "Defaults: command=inventory, root=current working directory, help=false.",
 ].join("\n");
 
 /** Execute a parsed command against the given filesystem port. */
