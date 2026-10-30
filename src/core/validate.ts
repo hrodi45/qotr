@@ -84,7 +84,7 @@ export function formatDiagnostics(
   if (!diagnostics?.length) return "Validation passed: 0 diagnostics";
   const header = `Validation failed: ${diagnostics.length} diagnostic(s)`;
   const details = diagnostics
-    .slice(0, DIAGNOSTIC_DETAIL_LIMIT)
+    .slice(0, limit)
     .map((d) => `  ${d.fileName}${d.line ? `:${d.line}` : ""} [${d.code}] ${d.message}`);
   const footer = diagnostics.length > DIAGNOSTIC_DETAIL_LIMIT
     ? `  ... and ${diagnostics.length - DIAGNOSTIC_DETAIL_LIMIT} more`
