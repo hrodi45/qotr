@@ -13,6 +13,7 @@ import {
   SOURCE_PREFIX,
   SUMMARY_HEADING,
 } from "./constants.ts";
+import { CONFIG_RANGES, DEFAULT_CONFIG, resolveConfig } from "./config.ts";
 import { parseSourceLine, splitLines } from "./parser.ts";
 import { frequencyOf, trimLine } from "../shared/text.ts";
 import type { CorpusDocument, Diagnostic } from "./types.ts";
