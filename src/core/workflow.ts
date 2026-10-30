@@ -11,6 +11,7 @@ import { formatDiagnostics, groupDiagnostics, validateCorpus } from "./validate.
 import { formatCounts } from "../shared/text.ts";
 import { toErrorMessage } from "../shared/errors.ts";
 import type { CorpusFs } from "../shared/contracts.ts";
+import type { Command, ConfigInput, ToolConfig } from "./config.ts";
 
 export type Command = "inventory" | "validate" | "report";
 
