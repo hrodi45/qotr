@@ -16,6 +16,7 @@ import {
 import { CONFIG_RANGES, DEFAULT_CONFIG, resolveConfig } from "./config.ts";
 import { parseSourceLine, splitLines } from "./parser.ts";
 import { frequencyOf, trimLine } from "../shared/text.ts";
+import { requireIntegerInRange } from "../shared/errors.ts";
 import type { CorpusDocument, Diagnostic } from "./types.ts";
 
 /** Validate required structural invariants for a single document. */
