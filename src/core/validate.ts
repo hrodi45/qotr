@@ -74,8 +74,13 @@ export function groupDiagnostics(diagnostics: readonly Diagnostic[]): Record<str
   return frequencyOf((diagnostics ?? []).map((diagnostic) => diagnostic.code));
 }
 
-/** Format diagnostics for CLI output. */
-export function formatDiagnostics(diagnostics: readonly Diagnostic[]): string {
+/** Format diagnostics for CLI output, honoring diagnosticDetailLimit. */
+export function formatDiagnostics(
+  diagnostics: readonly Diagnostic[],
+  detailLimit: number = DEFAULT_CONFIG.diagnosticDetailLimit,
+): string {
+  const { min, max } = CONFIG_RANGES.diagnosticDetailLimit;
+  const limit = requireIntegerInRange(detailLimit, "diagnosticDetailLimit", min, max);
   if (!diagnostics?.length) return "Validation passed: 0 diagnostics";
   const header = `Validation failed: ${diagnostics.length} diagnostic(s)`;
   const details = diagnostics
