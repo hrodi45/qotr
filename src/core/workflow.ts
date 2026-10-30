@@ -74,7 +74,7 @@ export function executeCommand(
       lines.push(formatInventory(inventory));
       lines.push("");
       lines.push(`Diagnostic codes: ${formatCounts(groupDiagnostics(validation))}`);
-      lines.push(formatDiagnostics(validation));
+      lines.push(formatDiagnostics(validation, config.diagnosticDetailLimit));
     }
     return { lines, exitCode: validation.length === 0 ? 0 : 1 };
   } catch (error) {
