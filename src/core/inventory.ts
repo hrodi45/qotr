@@ -140,7 +140,7 @@ export function scanCorpus(
     }
   }
 
-  return aggregateCorpus(root, documents, diagnostics);
+  return aggregateCorpus(validatedRoot, documents, diagnostics);
 }
 
 /** Render a compact human-readable inventory summary. */
