@@ -107,7 +107,7 @@ export function run(
   requireObject(fs, "fs");
   const io: CliIo = typeof ioOrOut === "function"
     ? createConsoleIo(ioOrOut, err ?? console.error)
-    : ioOrOut;
+    : requireObject(ioOrOut, "io") as unknown as CliIo;
   const result = executeCommand(options, fs);
   for (const line of result.lines) io.out(line);
   if (result.error) io.err(result.error);
