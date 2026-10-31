@@ -103,6 +103,8 @@ export function run(
   ioOrOut: CliIo | ((message: string) => void) = createConsoleIo(),
   err?: (message: string) => void,
 ): number {
+  requireObject(options, "options");
+  requireObject(fs, "fs");
   const io: CliIo = typeof ioOrOut === "function"
     ? createConsoleIo(ioOrOut, err ?? console.error)
     : ioOrOut;
