@@ -26,7 +26,15 @@ export type { Command } from "../core/config.ts";
 export type CliOptions = ToolConfig;
 export { USAGE };
 
-/** Parse CLI arguments with explicit validation of unknown commands. */
+/** CLI flag -> canonical configuration key mapping. */
+const FLAG_TO_CONFIG_KEY: Readonly<Record<string, "diagnosticDetailLimit" | "maxFileBytes" | "maxDocuments">> =
+  Object.freeze({
+    "--diagnostic-detail-limit": "diagnosticDetailLimit",
+    "--max-file-bytes": "maxFileBytes",
+    "--max-documents": "maxDocuments",
+  });
+
+/** Parse CLI arguments with explicit validation of commands, flags and values. */
 export function parseArgs(argv: readonly string[]): CliOptions {
   const args = (argv ?? []).filter((arg) => arg !== "--experimental-strip-types");
   if (args.includes("--help") || args.includes("-h")) {
