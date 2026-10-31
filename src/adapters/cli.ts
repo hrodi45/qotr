@@ -20,7 +20,7 @@ import type { ToolConfig } from "../core/config.ts";
 import { createNodeFs } from "./nodeFs.ts";
 import { createConsoleIo } from "./consoleIo.ts";
 import type { CorpusFs, CliIo } from "../shared/contracts.ts";
-import { toErrorMessage } from "../shared/errors.ts";
+import { requireObject, toErrorMessage } from "../shared/errors.ts";
 
 export type { CliOptions, Command };
 export { USAGE };
