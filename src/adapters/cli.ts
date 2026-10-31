@@ -91,11 +91,9 @@ export function parseArgs(argv: readonly string[]): CliOptions {
   if (rest.length > 1) {
     throw new Error(`Too many arguments: ${rest.join(" ")}\n${USAGE}`);
   }
-  const rootArg = rest[0];
-  if (rootArg?.startsWith("-")) {
-    throw new Error(`Unknown option: ${rootArg}\n${USAGE}`);
-  }
-  return { command, root: resolve(rootArg ?? "."), help: false };
+
+  const root = rest[0] !== undefined ? resolve(rest[0]) : DEFAULT_CONFIG.root;
+  return resolveConfig({ ...config, command, root, help: false });
 }
 
 /** Run a parsed command and return its exit code. */
