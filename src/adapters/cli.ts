@@ -8,6 +8,13 @@
  */
 
 import { resolve } from "node:path";
+import {
+  COMMANDS,
+  DEFAULT_CONFIG,
+  LEGACY_CONFIG_KEYS,
+  parseConfigInteger,
+  resolveConfig,
+} from "../core/config.ts";
 import { executeCommand, USAGE } from "../core/workflow.ts";
 import type { CliOptions, Command } from "../core/workflow.ts";
 import { createNodeFs } from "./nodeFs.ts";
