@@ -16,7 +16,7 @@ import {
   resolveConfig,
 } from "../core/config.ts";
 import { executeCommand, USAGE } from "../core/workflow.ts";
-import type { CliOptions, Command } from "../core/workflow.ts";
+import type { ToolConfig } from "../core/config.ts";
 import { createNodeFs } from "./nodeFs.ts";
 import { createConsoleIo } from "./consoleIo.ts";
 import type { CorpusFs, CliIo } from "../shared/contracts.ts";
