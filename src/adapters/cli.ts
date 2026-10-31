@@ -3,8 +3,8 @@
  * CLI entry point for corpus inventory, validation and reporting.
  *
  * Responsibility boundary: argument parsing + stdout/stderr + exit codes only.
- * Domain logic lives in core/; filesystem and console side effects live in
- * adapters/.
+ * Canonical configuration keys, defaults and numeric ranges live in core/config.ts.
+ * Domain logic lives in core/; filesystem and console side effects live in adapters/.
  */
 
 import { resolve } from "node:path";
