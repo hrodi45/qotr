@@ -22,7 +22,8 @@ import { createConsoleIo } from "./consoleIo.ts";
 import type { CorpusFs, CliIo } from "../shared/contracts.ts";
 import { requireObject, toErrorMessage } from "../shared/errors.ts";
 
-export type { CliOptions, Command };
+export type { Command } from "../core/config.ts";
+export type CliOptions = ToolConfig;
 export { USAGE };
 
 /** Parse CLI arguments with explicit validation of unknown commands. */
