@@ -79,8 +79,13 @@ export function parseArgs(argv: readonly string[]): CliOptions {
     }
     positional.push(arg);
   }
-  const [command, ...rest] = args;
-  if (command !== "inventory" && command !== "validate" && command !== "report") {
+
+  if (help) {
+    return resolveConfig({ ...config, help: true });
+  }
+
+  const [command, ...rest] = positional;
+  if (!command || !(COMMANDS as readonly string[]).includes(command)) {
     throw new Error(`Unknown command: ${command ?? "<none>"}\n${USAGE}`);
   }
   if (rest.length > 1) {
