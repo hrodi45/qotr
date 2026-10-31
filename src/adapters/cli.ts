@@ -36,9 +36,48 @@ const FLAG_TO_CONFIG_KEY: Readonly<Record<string, "diagnosticDetailLimit" | "max
 
 /** Parse CLI arguments with explicit validation of commands, flags and values. */
 export function parseArgs(argv: readonly string[]): CliOptions {
-  const args = (argv ?? []).filter((arg) => arg !== "--experimental-strip-types");
-  if (args.includes("--help") || args.includes("-h")) {
-    return { command: "inventory", root: process.cwd(), help: true };
+  if (!Array.isArray(argv)) {
+    throw new TypeError("argv must be an array of strings");
+  }
+  const args = argv.filter((arg) => arg !== "--experimental-strip-types");
+  for (const arg of args) {
+    if (typeof arg !== "string") {
+      throw new TypeError("CLI arguments must be strings");
+    }
+  }
+
+  const config: Record<string, unknown> = { ...DEFAULT_CONFIG };
+  const positional: string[] = [];
+  let help = false;
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg === "--help" || arg === "-h") {
+      help = true;
+      continue;
+    }
+    const key = FLAG_TO_CONFIG_KEY[arg];
+    if (key) {
+      const raw = args[i + 1];
+      if (raw === undefined || raw.startsWith("-")) {
+        throw new Error(`Missing value for ${arg}\n${USAGE}`);
+      }
+      config[key] = parseConfigInteger(key, raw);
+      i++;
+      continue;
+    }
+    if (arg.startsWith("--")) {
+      const [flagName] = arg.split("=");
+      const canonical = LEGACY_CONFIG_KEYS[flagName ?? ""];
+      const hint = canonical
+        ? ` Did you mean --${canonical.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}?`
+        : "";
+      throw new Error(`Unknown option: ${arg}${hint}\n${USAGE}`);
+    }
+    if (arg.startsWith("-") && arg !== "." && arg !== "..") {
+      throw new Error(`Unknown option: ${arg}\n${USAGE}`);
+    }
+    positional.push(arg);
   }
   const [command, ...rest] = args;
   if (command !== "inventory" && command !== "validate" && command !== "report") {
