@@ -194,7 +194,10 @@ export class BoundaryError extends QotrError {
   readonly received: unknown;
 
   constructor(parameter: string, expected: string, received: unknown) {
-    super(`${parameter} ${expected} (received: ${formatValue(received)})`);
+    const safeReceived = redactText(formatValue(received));
+    super("INVALID_INPUT", "validateInput", `${parameter} ${expected} (received: ${safeReceived})`, {
+      context: { parameter, expected, received: safeReceived },
+    });
     this.name = "BoundaryError";
     this.parameter = parameter;
     this.expected = expected;
