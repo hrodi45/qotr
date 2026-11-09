@@ -16,6 +16,7 @@ import {
   requireNonEmptyString,
   requireOneOf,
 } from "../shared/errors.ts";
+import type { ErrorCode } from "../shared/errors.ts";
 
 export type Command = "inventory" | "validate" | "report";
 
