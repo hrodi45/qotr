@@ -83,7 +83,7 @@ export class ConfigError extends BoundaryError {
   readonly key: string;
   override readonly code: ErrorCode;
 
-  constructor(key: string, expected: string, received: unknown, code = "INVALID_CONFIG") {
+  constructor(key: string, expected: string, received: unknown, code: ErrorCode = "INVALID_CONFIG") {
     super(`config.${key}`, expected, received);
     this.name = "ConfigError";
     this.key = key;
