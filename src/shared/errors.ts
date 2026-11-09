@@ -1,5 +1,5 @@
 /**
- * Boundary validation and error-formatting helpers.
+ * Unified error types, error codes, exception wrapping and safe formatting.
  *
  * Responsibility boundary: pure input guards and message extraction; no I/O,
  * no domain-specific error policy. Every guard throws an Error describing the
