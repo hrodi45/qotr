@@ -10,6 +10,7 @@
 import { DEFAULT_LIMITS, LIMIT_BOUNDS } from "./constants.ts";
 import {
   BoundaryError,
+  QotrError,
   requireBoolean,
   requireIntegerInRange,
   requireNonEmptyString,
