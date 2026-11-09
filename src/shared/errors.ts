@@ -188,8 +188,7 @@ export function formatLogLine(
 }
 
 /** Error raised when an input violates a module's declared contract. */
-export class BoundaryError extends Error {
-  readonly code = "INVALID_INPUT";
+export class BoundaryError extends QotrError {
   readonly parameter: string;
   readonly expected: string;
   readonly received: unknown;
