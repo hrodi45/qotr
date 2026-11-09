@@ -7,6 +7,186 @@
  * stable error code and redacted context so that logs never leak secrets.
  */
 
+import { redactContext, redactText, REDACTED, truncateText } from "./redact.ts";
+
+/** Stable machine-readable codes carried by QotrError instances. */
+export type ErrorCode =
+  | "INVALID_INPUT"
+  | "INVALID_CONFIG"
+  | "UNKNOWN_CONFIG_KEY"
+  | "INVALID_CONFIG_TYPE"
+  | "CONFIG_OUT_OF_RANGE"
+  | "INVALID_CLI_ARGUMENT"
+  | "FS_READ_ERROR"
+  | "FS_ERROR"
+  | "CORPUS_LIMIT_EXCEEDED"
+  | "CORPUS_EMPTY"
+  | "PARSE_ERROR"
+  | "VALIDATION_ERROR"
+  | "INTERNAL_ERROR";
+
+/** Coarse category used for reporting and exit-code decisions. */
+export type ErrorCategory =
+  | "input"
+  | "config"
+  | "cli"
+  | "io"
+  | "limit"
+  | "validation"
+  | "internal";
+
+/** Default category for each error code. */
+export const ERROR_CATEGORIES: Readonly<Record<ErrorCode, ErrorCategory>> = Object.freeze({
+  INVALID_INPUT: "input",
+  INVALID_CONFIG: "config",
+  UNKNOWN_CONFIG_KEY: "config",
+  INVALID_CONFIG_TYPE: "config",
+  CONFIG_OUT_OF_RANGE: "config",
+  INVALID_CLI_ARGUMENT: "cli",
+  FS_READ_ERROR: "io",
+  FS_ERROR: "io",
+  CORPUS_LIMIT_EXCEEDED: "limit",
+  CORPUS_EMPTY: "validation",
+  PARSE_ERROR: "validation",
+  VALIDATION_ERROR: "validation",
+  INTERNAL_ERROR: "internal",
+});
+
+/** Options accepted when constructing a QotrError. */
+export interface QotrErrorOptions {
+  /** Original exception preserved for programmatic inspection. */
+  cause?: unknown;
+  /** Explicit category override. */
+  category?: ErrorCategory;
+  /** Structured operational context; sensitive keys and values are redacted. */
+  context?: Record<string, unknown>;
+}
+
+/** Unified diagnostic error with a stable code, operation and redacted context. */
+export class QotrError extends Error {
+  readonly code: ErrorCode;
+  readonly operation: string;
+  readonly category: ErrorCategory;
+  readonly context: Record<string, unknown>;
+  declare readonly cause?: unknown;
+
+  constructor(
+    code: ErrorCode,
+    operation: string,
+    message: string,
+    options: QotrErrorOptions = {},
+  ) {
+    super(truncateText(redactText(message)), options.cause !== undefined ? { cause: options.cause } : undefined);
+    this.name = "QotrError";
+    this.code = code;
+    this.operation = redactText(operation);
+    this.category = options.category ?? ERROR_CATEGORIES[code];
+    this.context = redactContext(options.context);
+  }
+
+  /** Render a single redacted diagnostic line suitable for stderr/log files. */
+  format(): string {
+    return formatQotrError(this);
+  }
+
+  /** Return a JSON-safe, redacted representation of the error. */
+  toJSON(): Record<string, unknown> {
+    return {
+      name: this.name,
+      code: this.code,
+      category: this.category,
+      operation: this.operation,
+      message: this.message,
+      context: this.context,
+    };
+  }
+}
+
+/** Return true when an unknown value is a QotrError. */
+export function isQotrError(value: unknown): value is QotrError {
+  return value instanceof QotrError;
+}
+
+/** Return true when a code belongs to the declared error-code catalog. */
+export function isErrorCode(value: unknown): value is ErrorCode {
+  return typeof value === "string" && value in ERROR_CATEGORIES;
+}
+
+/** Map an underlying exception (including Node fs errors) to an ErrorCode. */
+export function errorCodeOf(error: unknown): ErrorCode {
+  if (isQotrError(error)) return error.code;
+  if (error instanceof RangeError) return "CORPUS_LIMIT_EXCEEDED";
+  if (error instanceof TypeError) return "INVALID_CONFIG_TYPE";
+  if (typeof error === "object" && error !== null && "code" in error) {
+    const native = String((error as { code?: unknown }).code ?? "");
+    if (/^E(?:ACCES|ENOENT|EPERM|EISDIR|ENOTDIR|EMFILE|ENFILE|EIO|ELOOP|ENAMETOOLONG|EBUSY)$/.test(native)) {
+      return "FS_READ_ERROR";
+    }
+  }
+  return "INTERNAL_ERROR";
+}
+
+/** Wrap an arbitrary thrown value with operation context without losing its code. */
+export function wrapError(
+  error: unknown,
+  operation: string,
+  options: { code?: ErrorCode; context?: Record<string, unknown> } = {},
+): QotrError {
+  if (isQotrError(error)) {
+    return new QotrError(options.code ?? error.code, operation, error.message, {
+      cause: error,
+      category: error.category,
+      context: { ...error.context, ...(options.context ?? {}) },
+    });
+  }
+  const code = options.code ?? errorCodeOf(error);
+  const rawMessage = toErrorMessage(error);
+  const message = rawMessage
+    ? `${operation} failed: ${rawMessage}`
+    : `${operation} failed`;
+  const context: Record<string, unknown> = { ...(options.context ?? {}) };
+  if (typeof error === "object" && error !== null && "code" in error) {
+    context.fsCode = String((error as { code?: unknown }).code);
+  }
+  return new QotrError(code, operation, message, { cause: error, context });
+}
+
+/** Format a QotrError into one redacted, human-readable line. */
+export function formatQotrError(error: QotrError): string {
+  const parts = [`[${error.code}] ${error.operation}: ${error.message}`];
+  const contextKeys = Object.keys(error.context);
+  if (contextKeys.length) {
+    parts.push(`context=${JSON.stringify(error.context)}`);
+  }
+  const cause = error.cause;
+  if (cause !== undefined && cause !== error) {
+    const causeMessage = redactText(cause instanceof Error ? toErrorMessage(cause) : String(cause));
+    parts.push(`caused by: ${causeMessage}`);
+  }
+  return parts.join(" | ").replace(/\s*\|\s*\|/g, " | ");
+}
+
+/** Format any unknown thrown value as a redacted single-line diagnostic string. */
+export function formatError(error: unknown, operation?: string): string {
+  const wrapped = operation
+    ? wrapError(error, operation)
+    : isQotrError(error) ? error : wrapError(error, "operation");
+  return formatQotrError(wrapped);
+}
+
+/** Format a redacted log line with an explicit level and optional context. */
+export function formatLogLine(
+  level: "info" | "warn" | "error",
+  message: string,
+  context: Record<string, unknown> = {},
+): string {
+  const safeMessage = redactText(message);
+  const keys = Object.keys(context);
+  return keys.length
+    ? `[${level.toUpperCase()}] ${safeMessage} | ${JSON.stringify(redactContext(context))}`
+    : `[${level.toUpperCase()}] ${safeMessage}`;
+}
+
 /** Error raised when an input violates a module's declared contract. */
 export class BoundaryError extends Error {
   readonly code = "INVALID_INPUT";
