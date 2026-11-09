@@ -1,10 +1,10 @@
 /**
  * Unified error types, error codes, exception wrapping and safe formatting.
  *
- * Responsibility boundary: pure input guards and message extraction; no I/O,
- * no domain-specific error policy. Every guard throws an Error describing the
- * offending parameter, expected type/range and received value so that invalid
- * input is never silently coerced or swallowed.
+ * Responsibility boundary: pure error construction/formatting and input guards;
+ * no I/O, no domain-specific scanning policy. Every low-level exception is
+ * wrapped at a module boundary into a QotrError carrying an operation name,
+ * stable error code and redacted context so that logs never leak secrets.
  */
 
 /** Error raised when an input violates a module's declared contract. */
