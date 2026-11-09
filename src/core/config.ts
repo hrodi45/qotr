@@ -81,7 +81,7 @@ export const COMMANDS: readonly Command[] = ["inventory", "validate", "report"];
 /** Error raised when configuration violates the declared contract. */
 export class ConfigError extends BoundaryError {
   readonly key: string;
-  readonly code: string;
+  override readonly code: ErrorCode;
 
   constructor(key: string, expected: string, received: unknown, code = "INVALID_CONFIG") {
     super(`config.${key}`, expected, received);
