@@ -284,6 +284,9 @@ export function toErrorMessage(error: unknown): string {
   return redactText(error instanceof Error ? error.message : String(error));
 }
 
+/** Sentinel used when a secret value must never be echoed. */
+export const SECRET_PLACEHOLDER = REDACTED;
+
 function formatValue(value: unknown): string {
   if (typeof value === "string") return JSON.stringify(value);
   if (typeof value === "bigint" || typeof value === "symbol" || typeof value === "function") {
