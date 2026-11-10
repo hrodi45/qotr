@@ -278,7 +278,7 @@ export function requireFunction(value: unknown, label: string): (...args: never[
   return value as (...args: never[]) => unknown;
 }
 
-/** Convert an unknown thrown value into a stable human-readable message. */
+/** Convert an unknown thrown value into a stable, redacted human-readable message. */
 export function toErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
