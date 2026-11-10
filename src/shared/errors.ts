@@ -280,7 +280,8 @@ export function requireFunction(value: unknown, label: string): (...args: never[
 
 /** Convert an unknown thrown value into a stable, redacted human-readable message. */
 export function toErrorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
+  if (error instanceof QotrError) return error.format();
+  return redactText(error instanceof Error ? error.message : String(error));
 }
 
 function formatValue(value: unknown): string {
