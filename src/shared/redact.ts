@@ -18,3 +18,23 @@ export const MAX_CONTEXT_DEPTH = 4;
 /** Match keys that are commonly used to carry credentials or secrets. */
 const SENSITIVE_KEY_PATTERN =
   /(?:pass(?:word|wd)?|pwd|secret|token|api[-_]?key|access[-_]?key|private[-_]?key|auth(?:orization)?|cookie|credential|session|signature|sig|bearer|client[-_]?secret|otp|pin)/i;
+
+/** Match sensitive query-string or key=value assignment suffixes. */
+const SENSITIVE_ASSIGNMENT =
+  /((?:[?&;\s]|^)(?:access[_-]?token|refresh[_-]?token|api[_-]?key|apikey|auth[_-]?token|authorization|client[_-]?secret|passwd|password|pwd|private[_-]?key|secret|session[_-]?id|token|sig|signature)\s*[:=]\s*)([^\s&;"',}]+)/gi;
+
+/** Match URL userinfo credentials, e.g. https://user:pass@host. */
+const URL_USERINFO = /([a-z][a-z0-9+.-]*:\/\/)([^/\s@]+)@/gi;
+
+/** Match HTTP Authorization scheme values. */
+const AUTH_SCHEME = /\b(Bearer|Basic|Token)\s+[A-Za-z0-9._~+/=-]{6,}/gi;
+
+/** Match common provider-specific access token prefixes. */
+const PROVIDER_TOKEN =
+  /\b(?:gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9_-]{16,})\b/g;
+
+/** Match PEM-encoded private key blocks. */
+const PEM_PRIVATE_KEY =
+  /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g;
+
+/** Return true when a record key names a sensitive field. */
