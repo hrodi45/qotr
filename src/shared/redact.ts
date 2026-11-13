@@ -38,3 +38,24 @@ const PEM_PRIVATE_KEY =
   /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g;
 
 /** Return true when a record key names a sensitive field. */
+export function isSensitiveKey(key: string): boolean {
+  return SENSITIVE_KEY_PATTERN.test(key);
+}
+
+/** Truncate an already-redacted string to a bounded length for safe logging. */
+export function truncateText(text: string, maxLength = MAX_CONTEXT_STRING_LENGTH): string {
+  if (text.length <= maxLength) return text;
+  const head = Math.max(0, maxLength - 16);
+  return `${text.slice(0, head)}...[truncated ${text.length - head} chars]`;
+}
+
+/** Redact secrets embedded in free-form text such as error messages or paths. */
+export function redactText(text: string): string {
+  if (typeof text !== "string" || text.length === 0) return "";
+  let result = text.replace(PEM_PRIVATE_KEY, REDACTED);
+  result = result.replace(URL_USERINFO, (_match, scheme: string) => `${scheme}${REDACTED}@`);
+  result = result.replace(SENSITIVE_ASSIGNMENT, (_match, prefix: string) => `${prefix}${REDACTED}`);
+  result = result.replace(AUTH_SCHEME, (_match, scheme: string) => `${scheme} ${REDACTED}`);
+  result = result.replace(PROVIDER_TOKEN, REDACTED);
+  return result;
+}
