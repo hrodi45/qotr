@@ -59,3 +59,37 @@ export function redactText(text: string): string {
   result = result.replace(PROVIDER_TOKEN, REDACTED);
   return result;
 }
+
+/** Sanitize one context value recursively, honoring sensitive keys and cycles. */
+export function redactValue(
+  value: unknown,
+  options: { depth?: number; seen?: WeakSet<object> } = {},
+): unknown {
+  const depth = options.depth ?? 0;
+  const seen = options.seen ?? new WeakSet<object>();
+
+  if (value === null || value === undefined) return value;
+  if (typeof value === "string") return truncateText(redactText(value));
+  if (typeof value === "number" || typeof value === "boolean" || typeof value === "bigint") {
+    return value;
+  }
+  if (typeof value === "symbol" || typeof value === "function") return String(value);
+  if (depth >= MAX_CONTEXT_DEPTH) return "[nested]";
+  if (seen.has(value as object)) return "[circular]";
+  seen.add(value as object);
+
+  if (Array.isArray(value)) {
+    return value.slice(0, 32).map((item) => redactValue(item, { depth: depth + 1, seen }));
+  }
+  const output: Record<string, unknown> = {};
+  const keys = Object.keys(value as Record<string, unknown>).slice(0, 64);
+  for (const key of keys) {
+    const child = (value as Record<string, unknown>)[key];
+    output[key] = isSensitiveKey(key)
+      ? child === undefined || child === null
+        ? child
+        : REDACTED
+      : redactValue(child, { depth: depth + 1, seen });
+  }
+  return output;
+}
