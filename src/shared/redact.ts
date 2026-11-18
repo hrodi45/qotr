@@ -93,3 +93,8 @@ export function redactValue(
   }
   return output;
 }
+
+/** Sanitize a structured error-context record for logging. */
+export function redactContext(context: Record<string, unknown> = {}): Record<string, unknown> {
+  return redactValue(context, { depth: 0, seen: new WeakSet<object>() }) as Record<string, unknown>;
+}
