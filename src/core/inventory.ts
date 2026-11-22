@@ -9,7 +9,8 @@ import { CORPUS_FILE_PATTERN, CORPUS_SCOPE } from "./constants.ts";
 import { resolveConfig } from "./config.ts";
 import { detectLineEnding, parseDocument, splitLines } from "./parser.ts";
 import { countInto, formatCounts } from "../shared/text.ts";
-import { QotrError, redactText, requireNonEmptyString, requireObject, wrapError } from "../shared/errors.ts";
+import { requireNonEmptyString, requireObject, wrapError } from "../shared/errors.ts";
+import { redactText } from "../shared/redact.ts";
 import type { CorpusDocument, CorpusFs, CorpusInventory, Diagnostic } from "./types.ts";
 
 export { formatCounts } from "../shared/text.ts";
