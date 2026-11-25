@@ -50,8 +50,6 @@ export function parseHeader(lines: readonly string[]): DocumentHeader {
   const column = sectionLine.startsWith(SECTION_PREFIX)
     ? trimLine(sectionLine.slice(SECTION_PREFIX.length, topicIndex >= 0 ? topicIndex : undefined))
     : "";
-
-  const topicIndex = sectionLine.indexOf(TOPIC_MARKER);
   const topic = topicIndex >= 0 ? sectionLine.slice(topicIndex + TOPIC_MARKER.length).trim() : "";
 
   return {
