@@ -89,6 +89,7 @@ export function parseArticle(lines: readonly string[]): { summary: string; bodyP
     // Snippet tail has begun: a 来源 line or non-blank line carrying a source URL.
     if (trimmed.startsWith(SOURCE_PREFIX) || trimmed.startsWith("http")) {
       if (current.length) bodyParagraphs.push(current.join("\n"));
+      current = [];
       break;
     }
     if (trimmed) {
