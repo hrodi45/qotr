@@ -83,6 +83,7 @@ export function parseArticle(lines: readonly string[]): { summary: string; bodyP
     const trimmed = line.trim();
     if (trimmed === END_MARKER) {
       if (current.length) bodyParagraphs.push(current.join("\n"));
+      current = [];
       break;
     }
     // Snippet tail has begun: a 来源 line or non-blank line carrying a source URL.
