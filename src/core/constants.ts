@@ -13,6 +13,10 @@ export const BODY_HEADING = "正文";
 export const END_MARKER = "(完)";
 export const TOPIC_MARKER = "主题：";
 
+/**
+ * Corpus update-time line, e.g. "更新时间：09-24 2026-09-24 16:22(UTC+8)".
+ * Groups: (1) year, (2) month, (3) day, (4) hour, (5) minute, (6) UTC offset.
+ */
 export const UPDATED_PATTERN =
   /^更新时间：\S+\s+(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})\(UTC([+-]\d{2})\)$/;
 export const GITHUB_URL_PATTERN = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(commit|blob)\//;
