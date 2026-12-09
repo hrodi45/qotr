@@ -18,7 +18,7 @@ export const TOPIC_MARKER = "主题：";
  * Groups: (1) year, (2) month, (3) day, (4) hour, (5) minute, (6) UTC offset.
  */
 export const UPDATED_PATTERN =
-  /^更新时间：\S+\s+(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})\(UTC([+-]\d{2})\)$/;
+  /^更新时间：\S+\s+(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})\(UTC([+-]\d{2})\)$/;
 export const GITHUB_URL_PATTERN = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(commit|blob)\//;
 export const GENERIC_URL_PATTERN = /^https?:\/\/[^\s]+$/;
 export const CORPUS_FILE_PATTERN = /^[A-Z0-9]{5,12}\.md$/;
