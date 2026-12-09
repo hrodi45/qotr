@@ -21,7 +21,8 @@ export const UPDATED_PATTERN =
   /^更新时间：\S+\s+(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})\(UTC([+-]\d{2})\)$/;
 export const GITHUB_URL_PATTERN = /^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(commit|blob)\//;
 export const GENERIC_URL_PATTERN = /^https?:\/\/[^\s]+$/;
-export const CORPUS_FILE_PATTERN = /^[A-Z0-9]{5,12}\.md$/;
+/** Corpus document file names: 5 uppercase letters followed by 5 digits. */
+export const CORPUS_FILE_PATTERN = /^[A-Z]{5}\d{5}\.md$/;
 
 /** Canonical numeric limits shared by configuration, scanning and reporting. */
 export const DEFAULT_LIMITS = Object.freeze({
